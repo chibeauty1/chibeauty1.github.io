@@ -3,32 +3,17 @@
 import { db } from '@/lib/db'
 import { churches, members, followUps, activities } from '@/lib/db/schema'
 import { and, eq, desc } from 'drizzle-orm'
-import { cookies } from 'next/headers'
-import { pool } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
-
-async function getUserId() {
-  const cookieStore = await cookies()
-  const sessionId = cookieStore.get('auth.session')?.value
-
-  if (!sessionId) throw new Error('Unauthorized')
-
-  const result = await pool.query(
-    'SELECT "userId" FROM "session" WHERE id = $1 AND "expiresAt" > NOW()',
-    [sessionId]
-  )
-
-  if (result.rows.length === 0) throw new Error('Unauthorized')
-  return result.rows[0].userId
-}
+import { requirePermission, getCurrentUser } from '@/lib/auth-utils'
 
 // Church actions
 export async function getChurches() {
-  const userId = await getUserId()
+  const user = await getCurrentUser()
+  if (!user) throw new Error('Unauthorized')
   return db
     .select()
     .from(churches)
-    .where(eq(churches.userId, userId))
+    .where(eq(churches.userId, user.userId))
     .orderBy(desc(churches.createdAt))
 }
 
@@ -39,17 +24,17 @@ export async function createChurch(data: {
   phone?: string
   email?: string
 }) {
-  const userId = await getUserId()
+  const user = await requirePermission('manage_churches')
   const result = await db
     .insert(churches)
     .values({
       ...data,
-      userId,
+      userId: user.userId,
     })
     .returning()
   
   await db.insert(activities).values({
-    userId,
+    userId: user.userId,
     churchId: result[0].id,
     type: 'church_created',
     description: `Created new church: ${data.name}`,
@@ -69,11 +54,11 @@ export async function updateChurch(
     email?: string
   }
 ) {
-  const userId = await getUserId()
+  const user = await requirePermission('manage_churches')
   const result = await db
     .update(churches)
     .set({ ...data, updatedAt: new Date() })
-    .where(and(eq(churches.id, id), eq(churches.userId, userId)))
+    .where(and(eq(churches.id, id), eq(churches.userId, user.userId)))
     .returning()
   
   revalidatePath('/')
@@ -81,10 +66,10 @@ export async function updateChurch(
 }
 
 export async function deleteChurch(id: number) {
-  const userId = await getUserId()
+  const user = await requirePermission('manage_churches')
   await db
     .delete(churches)
-    .where(and(eq(churches.id, id), eq(churches.userId, userId)))
+    .where(and(eq(churches.id, id), eq(churches.userId, user.userId)))
   
   revalidatePath('/')
 }
