@@ -1,1 +1,0 @@
-# chibeauty1.github.io
