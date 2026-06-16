@@ -5,6 +5,24 @@ import { churches, members, followUps, activities } from '@/lib/db/schema'
 import { and, eq, desc } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { requirePermission, getCurrentUser } from '@/lib/auth-utils'
+import { cookies } from 'next/headers'
+import { pool } from '@/lib/db'
+
+// Helper to get user ID from session
+async function getUserId() {
+  const cookieStore = await cookies()
+  const sessionId = cookieStore.get('auth.session')?.value
+
+  if (!sessionId) throw new Error('Unauthorized')
+
+  const result = await pool.query(
+    'SELECT "userId" FROM "session" WHERE id = $1 AND "expiresAt" > NOW()',
+    [sessionId]
+  )
+
+  if (result.rows.length === 0) throw new Error('Unauthorized')
+  return result.rows[0].userId
+}
 
 // Church actions
 export async function getChurches() {
