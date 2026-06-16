@@ -1,0 +1,206 @@
+================================================================================
+CHURCH CRM - ROLE-BASED ACCESS CONTROL QUICK REFERENCE
+================================================================================
+
+HOW TO ACCESS THE DOCUMENTATION
+===============================
+
+Option 1: Download Project ZIP
+  → Click ••• (three dots) in top right of v0
+  → Select "Download ZIP"
+  → Extract and find all RBAC_*.md and RBAC_GUIDE.html files
+
+Option 2: Interactive HTML Guide (BEST)
+  → Download the project ZIP
+  → Open RBAC_GUIDE.html in your web browser
+  → Click tabs to navigate through all topics
+
+Option 3: GitHub Repository
+  → Click ••• → "Create pull request"
+  → View all .md files in GitHub web interface
+
+================================================================================
+THREE ROLES EXPLAINED
+================================================================================
+
+ADMIN (Full Access)
+  └─ Create/delete churches
+  └─ Manage user roles
+  └─ Access all data
+  └─ Export reports
+
+STAFF (Daily Operations)
+  └─ Add/manage members
+  └─ Schedule follow-ups
+  └─ View analytics
+  └─ Manage assigned churches
+
+VOLUNTEER (Basic Help)
+  └─ View members
+  └─ Add follow-up notes
+  └─ Basic data entry
+
+================================================================================
+HOW TO ASSIGN ROLES (5 Steps)
+================================================================================
+
+1. Sign in as Admin
+2. Click Settings (top right)
+3. Click "Manage User Roles"
+4. Select team member from list
+5. Choose role → Save
+   ✓ Changes apply immediately
+
+================================================================================
+PERMISSIONS MATRIX
+================================================================================
+
+Feature                    Admin    Staff    Volunteer
+─────────────────────────────────────────────────────
+Create Churches             ✓        ✗         ✗
+Edit Churches               ✓        ✗         ✗
+Delete Churches             ✓        ✗         ✗
+Add Members                 ✓        ✓         ✗
+Edit Members                ✓        ✓         ✗
+View Members                ✓        ✓         ✓
+Schedule Follow-ups         ✓        ✓         ✓
+View Analytics              ✓        ✓         ✗
+Manage User Roles           ✓        ✗         ✗
+Export Data                 ✓        ✗         ✗
+
+================================================================================
+CODE SNIPPETS
+================================================================================
+
+PROTECT A SERVER ACTION
+─────────────────────
+export async function deleteChurch(id: number) {
+  const user = await requirePermission('manage_churches')
+  // Only admins reach this line
+}
+
+HIDE UI ELEMENTS
+────────────────
+<RoleGuard role={userRole} requiredPermission="manage_churches">
+  <DeleteButton />  {/* Hidden for non-admins */}
+</RoleGuard>
+
+CHECK PERMISSION
+────────────────
+const user = await getCurrentUser()
+if (user?.role === 'admin') {
+  // Show admin features
+}
+
+================================================================================
+FILES INCLUDED
+================================================================================
+
+Core System Files:
+  ├─ lib/roles.ts                    Role definitions
+  ├─ lib/auth-utils.ts              Permission utilities
+  ├─ app/actions/roles.ts           Role management
+  ├─ components/role-guard.tsx       Permission guard
+  └─ components/role-management-modal.tsx   UI for role assignment
+
+Documentation Files:
+  ├─ RBAC_GUIDE.html                 Interactive guide (OPEN IN BROWSER)
+  ├─ RBAC_INDEX.md                   Navigation index
+  ├─ RBAC_COMPLETE_SUMMARY.md        Quick overview
+  ├─ RBAC_QUICK_REFERENCE.md         Code snippets
+  ├─ RBAC_GUIDE.md                   Complete guide
+  ├─ RBAC_ARCHITECTURE.md            System diagrams
+  ├─ RBAC_IMPLEMENTATION.md          Implementation details
+  ├─ RBAC_EXAMPLES.md                10 real-world examples
+  └─ RBAC_VISUAL_SUMMARY.txt         Visual reference
+
+================================================================================
+GETTING STARTED (5 MINUTES)
+================================================================================
+
+1. DOWNLOAD PROJECT
+   → Click ••• → "Download ZIP"
+   → Extract to your computer
+
+2. OPEN INTERACTIVE GUIDE
+   → Open RBAC_GUIDE.html in any web browser
+   → Read through all sections
+
+3. SIGN IN TO YOUR APP
+   → Use your admin account
+
+4. TRY IT OUT
+   → Click Settings → "Manage User Roles"
+   → Assign a role to a team member
+   → Done! System is live
+
+5. OPTIONAL: PUSH TO GITHUB
+   → Click ••• → "Create pull request"
+   → View all files in GitHub
+
+================================================================================
+KEY FEATURES
+================================================================================
+
+✓ Server-side permission validation (always enforced)
+✓ Client-side UI guards (better UX)
+✓ Simple permission checking functions
+✓ Easy to add new roles
+✓ Session-based authentication
+✓ User data scoping
+✓ Prevents removing last admin
+✓ Audit trail of role changes
+✓ Works in v0 preview and production
+
+================================================================================
+SECURITY LAYERS
+================================================================================
+
+1. Session Authentication    → User is logged in
+2. Role Verification         → User's role confirmed
+3. Permission Checking       → Required permission validated
+4. Data Scoping              → Data filtered by user ID
+5. UI Guards                 → Unauthorized elements hidden
+6. Audit Logging             → Changes tracked
+
+All layers work together to keep your data secure!
+
+================================================================================
+FREQUENTLY ASKED QUESTIONS
+================================================================================
+
+Q: Can I add more roles?
+A: Yes! Edit lib/roles.ts and add your custom role with permissions
+
+Q: What if I remove the last admin by accident?
+A: The system prevents this - at least one admin must always exist
+
+Q: When do role changes take effect?
+A: On the user's next login (current sessions continue with old role)
+
+Q: Can I change someone's role back?
+A: Yes, anytime from the Manage User Roles interface
+
+Q: How do I see who changed roles and when?
+A: Role changes are logged in the activities table (audit trail)
+
+================================================================================
+SUPPORT & NEXT STEPS
+================================================================================
+
+NEXT STEPS:
+  1. Download the project ZIP
+  2. Open RBAC_GUIDE.html in your browser
+  3. Read through all sections
+  4. Assign roles to your team members
+  5. Push to GitHub to make it live
+
+NEED MORE INFO?
+  → See RBAC_COMPLETE_SUMMARY.md for overview
+  → See RBAC_EXAMPLES.md for 10 code examples
+  → See RBAC_ARCHITECTURE.md for system diagrams
+  → See RBAC_IMPLEMENTATION.md for technical details
+
+ALL FILES ARE IN YOUR PROJECT - DOWNLOAD ZIP TO ACCESS!
+
+================================================================================
