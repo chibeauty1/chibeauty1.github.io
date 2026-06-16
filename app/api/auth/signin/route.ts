@@ -72,9 +72,10 @@ export async function POST(req: Request) {
     const cookieStore = await cookies()
     cookieStore.set('auth.session', sessionId, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production' || process.env.V0_RUNTIME_URL ? true : false,
+      sameSite: process.env.NODE_ENV === 'development' ? 'none' : 'lax',
       maxAge: 7 * 24 * 60 * 60,
+      path: '/',
     })
 
     return response
