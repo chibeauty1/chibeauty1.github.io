@@ -40,6 +40,7 @@ export default function ChurchModal({
       onChurchAdded()
     } catch (error) {
       console.error('Error creating church:', error)
+      alert('Error creating church: ' + (error instanceof Error ? error.message : 'Unknown error'))
     } finally {
       setIsLoading(false)
     }

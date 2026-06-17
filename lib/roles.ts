@@ -20,6 +20,7 @@ export const ROLE_PERMISSIONS: Record<Role, string[]> = {
     'export_data',
   ],
   [ROLES.STAFF]: [
+    'manage_churches',
     'manage_members',
     'manage_follow_ups',
     'view_analytics',
