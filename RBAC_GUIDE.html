@@ -1,0 +1,466 @@
+<!-- Church CRM - Role-Based Access Control Complete Guide -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Church CRM - Role-Based Access Control Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; line-height: 1.6; color: #333; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; text-align: center; }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        header p { font-size: 1.1em; opacity: 0.9; }
+        nav { background: #f5f5f5; border-bottom: 1px solid #ddd; padding: 0; position: sticky; top: 0; }
+        nav ul { list-style: none; display: flex; flex-wrap: wrap; }
+        nav li { flex: 1; min-width: 150px; }
+        nav a { display: block; padding: 15px; text-decoration: none; color: #667eea; font-weight: 500; border-right: 1px solid #ddd; text-align: center; cursor: pointer; transition: all 0.3s; }
+        nav a:hover { background: white; color: #764ba2; }
+        .content { padding: 40px; }
+        section { display: none; margin-bottom: 40px; }
+        section.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        h2 { color: #667eea; margin-top: 20px; margin-bottom: 15px; border-bottom: 3px solid #667eea; padding-bottom: 10px; }
+        h3 { color: #764ba2; margin-top: 15px; margin-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th { background: #667eea; color: white; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #ddd; }
+        tr:hover { background: #f9f9f9; }
+        .code { background: #f4f4f4; border-left: 4px solid #667eea; padding: 15px; margin: 15px 0; font-family: 'Courier New', monospace; overflow-x: auto; font-size: 0.9em; }
+        .role-box { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); border-radius: 8px; padding: 20px; margin: 15px 0; }
+        .admin-box { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        .staff-box { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .volunteer-box { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; }
+        .step { background: #f0f7ff; border-left: 4px solid #667eea; padding: 15px; margin: 10px 0; }
+        .checklist { list-style: none; }
+        .checklist li { padding: 8px 0; }
+        .checklist li:before { content: "✓ "; color: #667eea; font-weight: bold; margin-right: 10px; }
+        footer { background: #f5f5f5; padding: 20px; text-align: center; color: #666; border-top: 1px solid #ddd; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0; }
+        .card { background: #f9f9f9; border-radius: 8px; padding: 20px; border: 1px solid #ddd; }
+        .permission-check { margin: 10px 0; }
+        .permission-yes { color: #43e97b; font-weight: bold; }
+        .permission-no { color: #f5576c; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Church CRM</h1>
+            <p>Role-Based Access Control Complete Guide</p>
+        </header>
+        
+        <nav>
+            <ul>
+                <li><a onclick="showSection('overview')">Overview</a></li>
+                <li><a onclick="showSection('roles')">Roles</a></li>
+                <li><a onclick="showSection('setup')">How to Assign</a></li>
+                <li><a onclick="showSection('permissions')">Permissions</a></li>
+                <li><a onclick="showSection('examples')">Examples</a></li>
+                <li><a onclick="showSection('api')">API Reference</a></li>
+            </ul>
+        </nav>
+        
+        <div class="content">
+            <!-- OVERVIEW SECTION -->
+            <section id="overview" class="active">
+                <h2>Role-Based Access Control System</h2>
+                <p>The Church CRM now includes a complete role-based authorization system that allows you to:</p>
+                <ul class="checklist">
+                    <li>Assign different roles to team members (Admin, Staff, Volunteer)</li>
+                    <li>Control what each role can do and see</li>
+                    <li>Protect sensitive operations with permission checks</li>
+                    <li>Hide UI elements based on user permissions</li>
+                    <li>Maintain an audit trail of role changes</li>
+                </ul>
+                
+                <h3>System Architecture</h3>
+                <p>The RBAC system is built with multiple security layers:</p>
+                <div class="code">
+1. Session Authentication → User is logged in
+2. Role Verification → User's role is confirmed
+3. Permission Checking → Required permission is validated
+4. Data Scoping → Data filtered by user ID
+5. UI Guards → Unauthorized elements hidden
+6. Audit Logging → Changes tracked
+                </div>
+                
+                <h3>Three User Roles</h3>
+                <div class="grid">
+                    <div class="card admin-box">
+                        <h3>👑 Admin</h3>
+                        <p>Full system access including:</p>
+                        <ul>
+                            <li>Create/edit/delete churches</li>
+                            <li>Manage all staff roles</li>
+                            <li>Access all data</li>
+                            <li>Export reports</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card staff-box">
+                        <h3>💼 Staff</h3>
+                        <p>Daily operations including:</p>
+                        <ul>
+                            <li>Add/edit members</li>
+                            <li>Schedule follow-ups</li>
+                            <li>View analytics</li>
+                            <li>Manage assigned churches</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card volunteer-box">
+                        <h3>🤝 Volunteer</h3>
+                        <p>Limited assistance including:</p>
+                        <ul>
+                            <li>View members</li>
+                            <li>Add follow-up notes</li>
+                            <li>Basic data entry</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ROLES SECTION -->
+            <section id="roles">
+                <h2>Understanding Roles</h2>
+                
+                <h3>Admin Role</h3>
+                <div class="admin-box" style="padding: 20px; border-radius: 8px; margin: 15px 0;">
+                    <p><strong>Purpose:</strong> Full system administration</p>
+                    <p><strong>Use case:</strong> Church leadership, CRM manager</p>
+                    <p><strong>Responsibilities:</strong></p>
+                    <ul>
+                        <li>Create new church locations</li>
+                        <li>Delete churches and data</li>
+                        <li>Manage staff roles and permissions</li>
+                        <li>View all analytics</li>
+                        <li>Export system data</li>
+                        <li>Configure system settings</li>
+                    </ul>
+                </div>
+                
+                <h3>Staff Role</h3>
+                <div class="staff-box" style="padding: 20px; border-radius: 8px; margin: 15px 0;">
+                    <p><strong>Purpose:</strong> Daily operations and member management</p>
+                    <p><strong>Use case:</strong> Church staff, ministry leaders</p>
+                    <p><strong>Responsibilities:</strong></p>
+                    <ul>
+                        <li>Add and manage church members</li>
+                        <li>Schedule member follow-ups</li>
+                        <li>Track visitor interactions</li>
+                        <li>View and update member information</li>
+                        <li>Generate reports for their church</li>
+                    </ul>
+                </div>
+                
+                <h3>Volunteer Role</h3>
+                <div class="volunteer-box" style="padding: 20px; border-radius: 8px; margin: 15px 0;">
+                    <p><strong>Purpose:</strong> Basic data entry and assistance</p>
+                    <p><strong>Use case:</strong> Volunteers, administrative helpers</p>
+                    <p><strong>Responsibilities:</strong></p>
+                    <ul>
+                        <li>View member information</li>
+                        <li>Add follow-up notes</li>
+                        <li>Record visitor information</li>
+                        <li>Help with basic data entry</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <!-- SETUP SECTION -->
+            <section id="setup">
+                <h2>How to Assign Roles</h2>
+                
+                <h3>Step-by-Step Instructions</h3>
+                
+                <div class="step">
+                    <strong>Step 1: Sign In as Admin</strong>
+                    <p>You must be an admin user to assign roles to others.</p>
+                </div>
+                
+                <div class="step">
+                    <strong>Step 2: Open Settings</strong>
+                    <p>Click the <strong>Settings</strong> button in the top right corner of the dashboard.</p>
+                </div>
+                
+                <div class="step">
+                    <strong>Step 3: Navigate to Role Management</strong>
+                    <p>In the settings menu, click <strong>"Manage User Roles"</strong></p>
+                </div>
+                
+                <div class="step">
+                    <strong>Step 4: Select a Team Member</strong>
+                    <p>From the list of users, click on the person whose role you want to change.</p>
+                </div>
+                
+                <div class="step">
+                    <strong>Step 5: Choose New Role</strong>
+                    <p>Select the desired role from the dropdown menu: Admin, Staff, or Volunteer</p>
+                </div>
+                
+                <div class="step">
+                    <strong>Step 6: Confirm Changes</strong>
+                    <p>Click the save button. The user's role is updated immediately and they'll have access to their new permission level on next login.</p>
+                </div>
+                
+                <h3>Important Notes</h3>
+                <ul>
+                    <li>⚠️ At least one admin must always exist (system prevents removing the last admin)</li>
+                    <li>✅ Role changes take effect on the user's next login</li>
+                    <li>📝 All role changes are logged for audit purposes</li>
+                    <li>🔄 Users can have their roles changed multiple times</li>
+                </ul>
+            </section>
+            
+            <!-- PERMISSIONS SECTION -->
+            <section id="permissions">
+                <h2>Permissions Matrix</h2>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Feature/Permission</th>
+                            <th>Admin</th>
+                            <th>Staff</th>
+                            <th>Volunteer</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Create Churches</strong></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-no">✗</span></td>
+                            <td><span class="permission-no">✗</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Edit Churches</strong></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-no">✗</span></td>
+                            <td><span class="permission-no">✗</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Delete Churches</strong></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-no">✗</span></td>
+                            <td><span class="permission-no">✗</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Add Members</strong></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-no">✗</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Edit Members</strong></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-no">✗</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>View Members</strong></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-yes">✓</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Schedule Follow-ups</strong></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-yes">✓</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>View Analytics</strong></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-no">✗</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Manage User Roles</strong></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-no">✗</span></td>
+                            <td><span class="permission-no">✗</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Export Data</strong></td>
+                            <td><span class="permission-yes">✓</span></td>
+                            <td><span class="permission-no">✗</span></td>
+                            <td><span class="permission-no">✗</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3>Available Permissions</h3>
+                <p>The following permissions can be assigned to roles:</p>
+                <div class="code">
+manage_churches         - Create, edit, delete churches
+manage_members          - Add, edit, delete members
+view_members            - View member list and details
+schedule_followups      - Schedule and manage follow-ups
+view_analytics          - Access reports and analytics
+manage_roles            - Assign and manage user roles
+export_data             - Export system data and reports
+                </div>
+            </section>
+            
+            <!-- EXAMPLES SECTION -->
+            <section id="examples">
+                <h2>Code Examples</h2>
+                
+                <h3>1. Protect a Server Action</h3>
+                <p>Ensure only admins can delete churches:</p>
+                <div class="code">
+export async function deleteChurch(id: number) {
+  const user = await requirePermission('manage_churches')
+  // Only users with permission can reach this line
+  await db.delete(churches).where(eq(churches.id, id))
+}
+                </div>
+                
+                <h3>2. Check Permission in Server Component</h3>
+                <p>Get current user and verify permissions:</p>
+                <div class="code">
+const user = await getCurrentUser()
+if (user?.hasPermission('manage_roles')) {
+  // Show role management UI
+}
+                </div>
+                
+                <h3>3. Conditional UI Rendering</h3>
+                <p>Show buttons only to authorized users:</p>
+                <div class="code">
+&lt;RoleGuard 
+  role={userRole} 
+  requiredPermission="manage_churches"
+&gt;
+  &lt;DeleteButton /&gt;  {/* Hidden for non-admins */}
+&lt;/RoleGuard&gt;
+                </div>
+                
+                <h3>4. Check Multiple Permissions</h3>
+                <p>Allow action if user has any of multiple permissions:</p>
+                <div class="code">
+const user = await getCurrentUser()
+const canEdit = 
+  user?.hasPermission('manage_churches') ||
+  user?.hasPermission('manage_members')
+
+if (canEdit) {
+  // Allow edit
+}
+                </div>
+                
+                <h3>5. Assign Role to User</h3>
+                <p>Change a user's role (admin only):</p>
+                <div class="code">
+import { updateUserRole } from '@/app/actions/roles'
+
+await updateUserRole(userId, 'staff')
+                </div>
+                
+                <h3>6. Get All Users with Specific Role</h3>
+                <p>Fetch users by role:</p>
+                <div class="code">
+import { getUsersByRole } from '@/app/actions/roles'
+
+const admins = await getUsersByRole('admin')
+const staff = await getUsersByRole('staff')
+                </div>
+            </section>
+            
+            <!-- API REFERENCE -->
+            <section id="api">
+                <h2>API Reference</h2>
+                
+                <h3>Auth Utilities (lib/auth-utils.ts)</h3>
+                
+                <h4>getCurrentUser()</h4>
+                <div class="code">
+async function getCurrentUser(): Promise&lt;UserSession | null&gt;
+
+// Returns current logged-in user with userId and role
+const user = await getCurrentUser()
+console.log(user?.role) // 'admin' | 'staff' | 'volunteer'
+                </div>
+                
+                <h4>requirePermission(permission)</h4>
+                <div class="code">
+async function requirePermission(permission: string): Promise&lt;UserSession&gt;
+
+// Throws error if user lacks permission
+const user = await requirePermission('manage_churches')
+// Continues only if permission granted
+                </div>
+                
+                <h3>Role Actions (app/actions/roles.ts)</h3>
+                
+                <h4>updateUserRole(userId, newRole)</h4>
+                <div class="code">
+export async function updateUserRole(
+  userId: string, 
+  newRole: 'admin' | 'staff' | 'volunteer'
+): Promise&lt;void&gt;
+                </div>
+                
+                <h4>getUsersByRole(role)</h4>
+                <div class="code">
+export async function getUsersByRole(
+  role: 'admin' | 'staff' | 'volunteer'
+): Promise&lt;User[]&gt;
+                </div>
+                
+                <h3>Role Constants (lib/roles.ts)</h3>
+                <div class="code">
+export const ROLES = {
+  ADMIN: 'admin',
+  STAFF: 'staff',
+  VOLUNTEER: 'volunteer'
+}
+
+export const PERMISSIONS = {
+  MANAGE_CHURCHES: 'manage_churches',
+  MANAGE_MEMBERS: 'manage_members',
+  // ... more permissions
+}
+                </div>
+                
+                <h3>Component Props</h3>
+                
+                <h4>&lt;RoleGuard /&gt;</h4>
+                <div class="code">
+interface RoleGuardProps {
+  role: string
+  requiredPermission: string
+  children: React.ReactNode
+  fallback?: React.ReactNode
+}
+
+// Usage:
+&lt;RoleGuard role="staff" requiredPermission="manage_churches"&gt;
+  &lt;SomeComponent /&gt;
+&lt;/RoleGuard&gt;
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>Church CRM Role-Based Access Control System</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">For more details, download the project and see RBAC_*.md files</p>
+        </footer>
+    </div>
+    
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('section').forEach(s => {
+                s.classList.remove('active')
+            })
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active')
+            // Scroll to top
+            document.querySelector('.content').scrollTop = 0
+        }
+    </script>
+</body>
+</html>
